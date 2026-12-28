@@ -1110,9 +1110,26 @@ html[data-guide-active] .evidence-panel tr[id] { scroll-margin-top: calc(var(--g
 .handoff-notice { margin: 12px 20px; padding: 12px; border: 1px solid #647d85; border-radius: 6px; }
 .handoff-dialog { width: min(560px, calc(100vw - 48px)); max-height: 80dvh; box-sizing: border-box; padding: 18px; border: 2px solid #8bd8dc; border-radius: 8px; color: #dce9ee; background: #14242e; overflow: auto; overflow-wrap: anywhere; }
 .handoff-dialog::backdrop { background: #0009; }
+.handoff-dialog-content { display: contents; }
 .handoff-dialog-actions { position: sticky; bottom: -18px; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; background: #14242e; }
 .handoff-dialog button, .handoff-preview button, .handoff-notice button { min-height: 44px; }
-@media (max-width: 600px) { .handoff-notice { margin: 8px 12px; }.handoff-dialog-actions button { flex: 1; } }
+@media (max-width: 600px) {
+  .handoff-notice { margin: 8px 12px; }
+  .handoff-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+  }
+  .handoff-dialog-content {
+    display: block;
+    min-height: 0;
+    overflow: auto;
+  }
+  .handoff-dialog .handoff-proposed-status { order: -1; }
+  .handoff-dialog-actions { position: static; flex-shrink: 0; }
+  .handoff-dialog-actions button { flex: 1; }
+}
 
 /* GD-02C-1: emphasize existing walkthrough navigation over manual takeover. */
 .guide-navigation .guide-controls-hint { color: #d8ecec; font-size: 12px; }
