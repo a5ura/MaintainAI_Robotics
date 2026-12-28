@@ -16,10 +16,11 @@ for (const size of [
   { width: 1366, height: 768 },
   { width: 1280, height: 720 },
   { width: 390, height: 844 },
+  { width: 390, height: 768 },
 ]) {
-  test(`GD02B4 explicit confirmation, cancellation and persisted history at ${size.width}`, async ({
+  test(`GD02B4 explicit confirmation, cancellation and persisted history at ${size.width}×${size.height}`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     test.setTimeout(120000);
     await speechMock(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -46,6 +47,43 @@ for (const size of [
     await expect(
       dialog.getByRole("button", { name: "Cancel", exact: true }),
     ).toBeFocused();
+    if (size.width === 390) {
+      const proposedStatus = dialog.getByText(
+        "Open · no repair or verification recorded",
+        { exact: true },
+      );
+      await page.screenshot({
+        path: testInfo.outputPath("confirmation.png"),
+      });
+      // Visibility alone can pass when the sticky actions paint over the text.
+      const statusIsUnobscured = await proposedStatus.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const lines = [...range.getClientRects()];
+        return (
+          lines.length > 0 &&
+          lines.every((line) =>
+            element.contains(
+              document.elementFromPoint(
+                line.x + line.width / 2,
+                line.y + line.height / 2,
+              ),
+            ),
+          )
+        );
+      });
+      expect(statusIsUnobscured).toBe(true);
+      const confirm = dialog.getByRole("button", {
+        name: "Confirm ticket creation",
+        exact: true,
+      });
+      await page.keyboard.press("Tab");
+      await expect(confirm).toBeFocused();
+      await page.keyboard.press("Shift+Tab");
+      await expect(
+        dialog.getByRole("button", { name: "Cancel", exact: true }),
+      ).toBeFocused();
+    }
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(create).toBeFocused();

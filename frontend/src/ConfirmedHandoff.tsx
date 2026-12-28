@@ -41,8 +41,10 @@ function Essential({ preview }: { preview: Preview }) {
       <dd>{preview.body.title}</dd>
       <dt>Description</dt>
       <dd>{preview.body.description}</dd>
-      <dt>Proposed initial status</dt>
-      <dd>Open · no repair or verification recorded</dd>
+      <dt className="handoff-proposed-status">Proposed initial status</dt>
+      <dd className="handoff-proposed-status">
+        Open · no repair or verification recorded
+      </dd>
     </dl>
   );
 }
@@ -206,18 +208,20 @@ export function HandoffConfirmation({ handoff }: { handoff: Handoff }) {
       }}
       className="handoff-dialog"
     >
-      <h2 id="handoff-confirm-title">
-        {confirmation.retry
-          ? "Review confirmed request"
-          : "Confirm maintenance handoff"}
-      </h2>
-      <p id="handoff-confirm-warning">
-        {confirmation.retry
-          ? "This will resend the original confirmed payload with exactly the same attempt identifier. The existing backend returns that ticket if already saved, or creates it if absent. It does not authorize a new ticket identity."
-          : "Confirming creates a persistent shared maintenance record. It does not record a repair or completed operator check."}
-      </p>
-      {confirmation.issue && <p role="alert">{confirmation.issue}</p>}
-      <Essential preview={confirmation.preview} />
+      <div className="handoff-dialog-content">
+        <h2 id="handoff-confirm-title">
+          {confirmation.retry
+            ? "Review confirmed request"
+            : "Confirm maintenance handoff"}
+        </h2>
+        <p id="handoff-confirm-warning">
+          {confirmation.retry
+            ? "This will resend the original confirmed payload with exactly the same attempt identifier. The existing backend returns that ticket if already saved, or creates it if absent. It does not authorize a new ticket identity."
+            : "Confirming creates a persistent shared maintenance record. It does not record a repair or completed operator check."}
+        </p>
+        {confirmation.issue && <p role="alert">{confirmation.issue}</p>}
+        <Essential preview={confirmation.preview} />
+      </div>
       <div className="handoff-dialog-actions">
         <button data-cancel onClick={handoff.cancel}>
           Cancel
